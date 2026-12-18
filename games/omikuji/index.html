@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>くじ美のおみくじキャッチ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: #fdf6ec; color: #4a4238; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 16px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  .sub { font-size: 13px; color: #8a7d6b; margin-bottom: 12px; }
+  #hud { display: flex; gap: 24px; font-size: 16px; font-weight: bold; margin-bottom: 10px; }
+  #field { position: relative; width: min(92vw, 420px); height: min(62vh, 520px); background: linear-gradient(#eaf6f1, #fdf6ec); border: 3px solid #b7d8c9; border-radius: 20px; overflow: hidden; touch-action: none; }
+  .item { position: absolute; font-size: 44px; line-height: 1; padding: 14px; margin: -14px; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; animation: fall linear forwards; }
+  @keyframes fall { from { transform: translateY(-60px) rotate(-8deg); } to { transform: translateY(560px) rotate(10deg); } }
+  .pop { position: absolute; font-size: 18px; font-weight: bold; color: #2e8b6e; pointer-events: none; animation: pop .7s ease-out forwards; }
+  @keyframes pop { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-36px); } }
+  #overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(253,246,236,.88); text-align: center; padding: 20px; }
+  #overlay .big { font-size: 26px; font-weight: bold; }
+  #overlay p { font-size: 14px; line-height: 1.7; }
+  button { font-size: 17px; font-weight: bold; padding: 12px 34px; border: none; border-radius: 999px; background: #2e8b6e; color: #fff; cursor: pointer; box-shadow: 0 3px 0 #1f6350; }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1f6350; }
+  .note { font-size: 12px; color: #8a7d6b; margin-top: 12px; }
+</style>
+</head>
+<body>
+<h1>🍀 くじ美のおみくじキャッチ</h1>
+<div class="sub">落ちてくるクローバーとおみくじ棒をタップしてね</div>
+<div id="hud"><span>スコア <span id="score">0</span></span><span>のこり <span id="time">30</span>秒</span></div>
+<div id="field">
+  <div id="overlay">
+    <div class="big">30秒チャレンジ</div>
+    <p>🍀 クローバー = 10点<br>🎋 おみくじ棒 = 30点<br>⭐ 星 = 50点（レア）<br>💣 爆弾をタップすると −20点！</p>
+    <button id="start">スタート</button>
+  </div>
+</div>
+<div class="note">note「くじ美」の小さな実験ゲームです</div>
+<script>
+const field = document.getElementById('field');
+const overlay = document.getElementById('overlay');
+const scoreEl = document.getElementById('score');
+const timeEl = document.getElementById('time');
+let score = 0, timeLeft = 30, playing = false, spawnTimer = null, tickTimer = null;
+const kinds = [
+  { e: '🍀', p: 10, w: 55 },
+  { e: '🎋', p: 30, w: 25 },
+  { e: '⭐', p: 50, w: 7 },
+  { e: '💣', p: -20, w: 13 },
+];
+function pick() {
+  let r = Math.random() * 100;
+  for (const k of kinds) { if ((r -= k.w) < 0) return k; }
+  return kinds[0];
+}
+function spawn() {
+  if (!playing) return;
+  const k = pick();
+  const el = document.createElement('div');
+  el.className = 'item';
+  el.textContent = k.e;
+  el.style.left = (4 + Math.random() * 84) + '%';
+  el.style.top = '0';
+  el.style.animationDuration = (2.2 + Math.random() * 1.6) + 's';
+  el.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    score = Math.max(0, score + k.p);
+    scoreEl.textContent = score;
+    const pop = document.createElement('div');
+    pop.className = 'pop';
+    pop.textContent = (k.p > 0 ? '+' : '') + k.p;
+    pop.style.left = el.style.left;
+    pop.style.top = el.getBoundingClientRect().top - field.getBoundingClientRect().top + 'px';
+    if (k.p < 0) pop.style.color = '#c0392b';
+    field.appendChild(pop);
+    setTimeout(() => pop.remove(), 700);
+    el.remove();
+  });
+  el.addEventListener('animationend', () => el.remove());
+  field.appendChild(el);
+}
+function fortune(s) {
+  if (s >= 700) return ['大吉', '今日のあなたは無敵です。何をやってもうまくいく気がします。'];
+  if (s >= 500) return ['中吉', 'いい流れが来ています。小さな挑戦が吉。'];
+  if (s >= 350) return ['小吉', '地味にいい日。焦らずいきましょう。'];
+  if (s >= 200) return ['吉', '悪くない運勢。お茶でも飲んで一息ついて。'];
+  return ['末吉', 'これから上向くタイプ。もう一回どうですか？'];
+}
+function end() {
+  playing = false;
+  clearInterval(spawnTimer); clearInterval(tickTimer);
+  field.querySelectorAll('.item').forEach(e => e.remove());
+  const [f, msg] = fortune(score);
+  overlay.innerHTML = '<div class="big">結果：' + f + '</div><p>スコア ' + score + ' 点<br>' + msg + '</p><button id="again">もう一回</button>';
+  overlay.style.display = 'flex';
+  document.getElementById('again').addEventListener('click', start);
+}
+function start() {
+  score = 0; timeLeft = 30; playing = true;
+  scoreEl.textContent = 0; timeEl.textContent = 30;
+  overlay.style.display = 'none';
+  spawnTimer = setInterval(spawn, 620);
+  tickTimer = setInterval(() => {
+    timeLeft--; timeEl.textContent = timeLeft;
+    if (timeLeft <= 0) end();
+  }, 1000);
+}
+document.getElementById('start').addEventListener('click', start);
+</script>
+</body>
+</html>

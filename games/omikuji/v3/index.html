@@ -71,6 +71,12 @@
   #overlay p { font-size: 13px; line-height: 1.6; }
   #overlay { gap: 8px; }
   #overlay .modes { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .scorelist { background: rgba(255,255,255,.75); border: 2px solid #b7d8c9; border-radius: 14px; padding: 8px 16px; font-size: 15px; min-width: min(78vw, 300px); }
+  .scorelist .row { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 3px 0; }
+  .scorelist .row + .row { border-top: 1px dashed #cfe3d9; }
+  .scorelist .pts { font-weight: bold; }
+  .scorelist .minus { color: #c0392b; }
+  .fakeicon { display: inline-block; filter: hue-rotate(235deg); }
   button.hardbtn { background: #d9822b; box-shadow: 0 3px 0 #9c5a15; }
   button:disabled { background: #bdb6aa; box-shadow: 0 3px 0 #918a7e; cursor: default; transform: none; }
   .lockmsg { font-size: 12px; color: #8a7d6b; }
@@ -312,10 +318,14 @@
     var unlocked = hardUnlocked();
     overlay.innerHTML =
       '<div class="big">30秒チャレンジ</div>' +
-      '<p>🍀 クローバー = 10点<br>🎋 おみくじ棒 = 30点<br>⭐ 星 = 50点（レア）<br>' +
-      '💣 爆弾をタップすると −20点＆コンボ切れ！<br>' +
-      '<b>にせもの</b>（<span style="color:#7a4fb0">紫がかった🎋</span>）も −20点＆コンボ切れ！<br>' +
-      '<small>本物の🎋は緑、にせものは紫っぽい色</small><br>' +
+      '<div class="scorelist">' +
+      '<div class="row"><span>🍀 クローバー</span><span class="pts">10点</span></div>' +
+      '<div class="row"><span>🎋 おみくじ棒</span><span class="pts">30点</span></div>' +
+      '<div class="row"><span>⭐ 星（レア）</span><span class="pts">50点</span></div>' +
+      '<div class="row"><span>💣 爆弾</span><span class="pts minus">−20点</span></div>' +
+      '<div class="row"><span><span class="fakeicon">🎋</span> にせもの（紫）</span><span class="pts minus">−20点</span></div>' +
+      '</div>' +
+      '<p><small>💣とにせものはコンボも切れるよ。本物の🎋は緑、にせものは紫っぽい色</small><br>' +
       '5コンボで×2、10コンボで×3</p>' +
       '<div class="modes"><button id="startN">ノーマル</button>' +
       (unlocked ? '<button id="startH" class="hardbtn">ハード</button>'

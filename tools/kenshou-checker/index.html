@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src http: https:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>懸賞規約チェッカー｜くじ美ラボ</title>
+<style>
+:root{--bg:#f6efe2;--card:#fffaf0;--ink:#3b3a34;--sub:#736d60;--teal:#1f7a74;--teal-d:#155c57;--teal-l:#d9ece8;--line:#e6dac3;--amber-l:#fcefd2;--red:#b4492f;--red-l:#f9e1d8;--gray:#6f6b63;--gray-l:#ebe7de}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.7;font-size:16px}
+main{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+header{text-align:center;padding:14px 0 6px}
+.lab{display:inline-block;background:var(--teal-l);color:var(--teal-d);border-radius:99px;padding:2px 14px;font-size:13px;font-weight:700}
+h1{margin:8px 0 2px;color:var(--teal-d);font-size:clamp(24px,7vw,32px)}
+h2{font-size:19px;color:var(--teal-d);margin:26px 0 10px}
+h3{font-size:16px;margin:0}
+p{margin:6px 0}
+.sub,.small{color:var(--sub);font-size:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.safe{background:var(--teal-l);border-color:transparent;font-size:14px}
+.notice{background:var(--amber-l);border:2px solid #e3b45a;border-radius:14px;padding:12px 14px;font-weight:700;font-size:15px;margin:12px 0}
+label{font-weight:700;display:block;margin-bottom:6px}
+textarea,input[type=url]{width:100%;font:inherit;border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink)}
+textarea{min-height:220px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible,summary:focus-visible{outline:3px solid #7fc0b8;outline-offset:1px}
+button{font:inherit;font-weight:700;min-height:52px;border-radius:14px;border:2px solid var(--teal);background:#fff;color:var(--teal-d);padding:10px 16px;cursor:pointer}
+button.primary{background:var(--teal);color:#fff;width:100%;font-size:18px;margin-top:10px}
+button:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.row>button{flex:1 1 200px}
+.msg{border-radius:12px;padding:10px 12px;background:var(--teal-l);margin-top:8px;font-size:14px}
+.msg.err{background:var(--red-l)}
+summary{cursor:pointer;font-weight:700;color:var(--teal-d);min-height:36px}
+.gauge{display:block;width:100%;max-width:320px;margin:0 auto}
+.level{text-align:center;font-size:22px;font-weight:800}
+.center{text-align:center}
+.counts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.badge{display:inline-block;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.warn .badge,.badge.warn{background:var(--red-l);color:var(--red)}
+.normal .badge,.badge.normal{background:var(--teal-l);color:var(--teal-d)}
+.none .badge,.badge.none{background:var(--gray-l);color:var(--gray)}
+.card{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--teal);border-radius:18px;padding:14px;margin:10px 0}
+.card.warn{border-left-color:var(--red)}
+.card.none{border-left-color:#aaa49a}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.why{color:var(--sub);font-size:14px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
+.facts dt{color:var(--sub)}
+.facts dd{margin:0;font-weight:700}
+.glance{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.tile span,.tile b{display:block}
+.quote{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px;overflow-wrap:anywhere}
+.quote .ctx{color:var(--sub)}
+mark{background:#ffe59a;color:inherit;padding:0 1px}
+.special{background:var(--amber-l);border:2px solid #e3b45a;border-radius:14px;padding:14px;margin:10px 0}
+.special h3{color:#7c4b00}
+#copyText{margin-top:10px}
+footer{text-align:center;color:var(--sub);font-size:13px;margin-top:28px}
+[hidden]{display:none!important}
+@media(max-width:480px){.row>button{flex-basis:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="lab">くじ美ラボのツール</span>
+  <h1>懸賞規約チェッカー</h1>
+  <p class="sub">その懸賞、応募して大丈夫？ 当たった後に泣かないように、いっしょに規約を見ておこうね。</p>
+</header>
+
+<div class="box safe">
+  🔒 <b>解析はすべてこの端末の中だけで行います（外部送信なし）。</b>貼り付けた文章はどこにも送りません。「保存」ボタンを押したときだけ、結果をこの端末にファイル保存します。<br>
+  ※「URLから取得」を押した場合だけ、入力したURLのサイトへブラウザが直接アクセスします。
+</div>
+
+<div class="box">
+  <label for="text">気になる懸賞の規約を貼り付けてね</label>
+  <textarea id="text" placeholder="応募規約・キャンペーン要項の全文を貼り付けてください"></textarea>
+  <div class="row">
+    <button type="button" id="sampleOk">📄 普通の懸賞サンプル</button>
+    <button type="button" id="sampleNg">⚠️ 怪しい懸賞サンプル</button>
+  </div>
+  <p class="small">サンプルはすべて架空の内容です。</p>
+  <button type="button" class="primary" id="run">応募前にチェックする</button>
+  <div id="textMsg" class="msg err" role="alert" hidden></div>
+</div>
+
+<div class="box">
+  <label for="url">URLから取得（任意）</label>
+  <input type="url" id="url" placeholder="https://example.com/campaign/rules" autocomplete="off">
+  <div class="row"><button type="button" id="fetch">URLから取得して解析</button></div>
+  <p class="small">多くのサイトはブラウザの制限（CORS）で取得できません。その場合はページの規約文をコピーして貼り付けてください。</p>
+  <div id="urlMsg" class="msg" role="status" hidden></div>
+  <details>
+    <summary>PDFの規約をチェックしたいとき</summary>
+    <p class="small">PDFは直接読み込めません。「PDFのテキストをコピーして貼ってください」。PDFを開いて本文を選択 →「コピー」して、上の入力欄に貼り付けます。文字を選択できない画像だけのPDFは、スマホのテキスト認識機能などで文字にしてから貼ってください。</p>
+  </details>
+</div>
+
+<section id="result" hidden>
+  <h2 id="resultTitle" tabindex="-1">チェック結果</h2>
+  <div class="notice">⚠️ これは判断材料です。最終判断はご自身で、公式規約を必ず確認してください。キーワードによる自動判定のため、見落としや読み違いがあります。</div>
+  <div id="shortNote" class="msg err" hidden></div>
+  <div id="glance" class="glance"></div>
+  <div class="box">
+    <h3>リスクバロメーター</h3>
+    <div id="meter"></div>
+    <p class="small">当選連絡の期限・個人情報・住所のタイミング・主催者不明を重めに足した目安です。点数が低くても安全とは限りません。</p>
+  </div>
+  <h2>🚨 とくに気をつけたいこと</h2>
+  <div id="specials"></div>
+  <h2>📋 応募前の気になること</h2>
+  <div id="cards"></div>
+  <h2>📝 結果を残す</h2>
+  <div class="box">
+    <button type="button" class="primary" id="makeCopy">コピー用テキストを作ってコピー</button>
+    <div id="copyMsg" class="msg" role="status" hidden></div>
+    <textarea id="copyText" readonly hidden aria-label="コピー用テキスト"></textarea>
+    <div class="row">
+      <button type="button" id="saveJson">⬇️ JSONで保存</button>
+      <button type="button" id="saveCsv">⬇️ CSVで保存（表計算用）</button>
+    </div>
+  </div>
+</section>
+
+<footer>懸賞規約チェッカー｜くじ美ラボ<br>このツールは規約確認の補助専用です。応募を代行・自動化する機能はありません。法的な助言ではありません。</footer>
+</main>
+
+<script>
+'use strict';
+
+/* ---------- 解析エンジン（ルールベース） ---------- */
+var PROHIBIT = /禁止|禁じ|無効|失格|対象外|できません|できかね|認めません|お断り|ご遠慮|取り消|取消|しないでください|行わないでください/;
+var NEGATE = /(ありません|いたしません|致しません|しません|行いません|ございません|することはない)/;
+
+function splitUnits(text) {
+  var units = [], listCtx = false;
+  text.replace(/\r\n?/g, '\n').split('\n').forEach(function (line) {
+    var t = line.trim();
+    if (!t) { listCtx = false; return; }
+    var n = t.normalize('NFKC');
+    var isBullet = /^([・･\-*•●○◦]|\(\d+\)|\d+\))/.test(n) || /^[①-⑳]/.test(t);
+    var isLead = /(禁止事項|禁止行為|(以下|次)の.*(禁止|無効|対象外|失格))/.test(n);
+    if (!isBullet && !isLead) listCtx = false;
+    (t.match(/[^。!?！？]+[。!?！？]*[」』）)]*|[。!?！？]+/g) || [t]).forEach(function (s) {
+      s = s.trim();
+      if (s) units.push({ s: s, n: s.normalize('NFKC'), ctx: listCtx && isBullet });
+    });
+    if (isLead) listCtx = true;
+  });
+  return units;
+}
+
+/* 返信などの期限を時間に換算（最短のもの） */
+function deadlineHours(n) {
+  var re = /(\d+)\s*(時間|営業日|日間|日|週間)\s*(以内|以降は無効)/g, m, min = null;
+  while ((m = re.exec(n))) {
+    var h = Number(m[1]) * (m[2] === '時間' ? 1 : m[2] === '週間' ? 168 : 24);
+    if (min === null || h < min) min = h;
+  }
+  return min;
+}
+var REPLY_WORDS = /返信|返答|回答|連絡|入力|手続|登録|提出|DM|ダイレクトメッセージ|受け取り|受取/i;
+
+function prohibited(u) { return u.ctx || PROHIBIT.test(u.n); }
+
+var COMPANY = /株式会社|有限会社|合同会社|合資会社|社団法人|財団法人|協同組合|\(株\)|市役所|観光協会|商工会|[一-龠]{1,6}(市|県|町|村)が(実施|主催)/;
+var ADDRESS = /〒\s*\d{3}-?\d{4}|(所在地|住所)\s*:\s*\S{5,}|(東京都|北海道|大阪府|京都府|[一-龠]{2,3}県)[^、。\s]{1,12}[市区町村郡][^。]{0,20}\d/;
+var CONTACT_WAY = /[\w.+\-]+@[\w\-]+\.[\w.\-]+|0\d{1,4}-\d{1,4}-\d{3,4}|https?:\/\/|フォーム|メールアドレス\s*:|電話番号\s*:/;
+
+/* ---------- くじ美視点の項目（上から「応募前に知りたい順」） ----------
+   w: 「要注意」の重み / wn: 「記載なし」の重み
+   judge(c): c = { units, all, hits } を受け取り { status, comment, facts, best } を返す */
+var NOT_NEEDED = /不要|必要(は)?(あり|ござい)ません|いただきません|ありません/;
+var SNS_WORDS = /フォロー(?!アップ)|リポスト|リツイート|\bRT\b|いいね|引用(ポスト|投稿)|シェア|友だち追加|友達追加|チャンネル登録|ハッシュタグ/;
+
+function find(units, test) {
+  for (var i = 0; i < units.length; i++) if (test(units[i].n, units[i], i)) return i;
+  return null;
+}
+function has(units, test) { return find(units, test) !== null; }
+function around(units, i) { return (i > 0 ? units[i - 1].n : '') + units[i].n; }
+function fact(label, value) { return { label: label, value: value || '記載なし' }; }
+function result(status, comment, facts, best) { return { status: status, comment: comment, facts: facts || [], best: best }; }
+function simple(c, warn, normal) {
+  for (var k = 0; k < c.hits.length; k++) {
+    var reason = warn(c.units[c.hits[k]]);
+    if (reason) return result('warn', reason, [], c.hits[k]);
+  }
+  return c.hits.length ? result('normal', normal) : result('none', '');
+}
+
+function judgeNotify(c) {
+  var units = c.units, ways = [], hours = null, date = '', best = null;
+  var WAYS = [['DM', /DM(?!.{0,3}(発送|広告))|ダイレクトメッセージ/i], ['メール', /メール(?!マガジン|アドレス)|e-?mail/i],
+    ['発表ページ', /(ホームページ|サイト|ページ|アカウント)(上)?(で|にて)(の)?(当選者)?(の|を)?発表/], ['電話', /お?電話(で|にて|いたし)/],
+    ['郵送', /郵送|書面|はがきで/], ['賞品の発送で発表（連絡なし）', /発送をもって/]];
+  units.forEach(function (u, i) {
+    var n = u.n;
+    if (/当選/.test(around(units, i)) && /連絡|通知|発表|お知らせ|発送をもって/.test(n)) {
+      WAYS.forEach(function (w) { if (w[1].test(n) && ways.indexOf(w[0]) < 0) { ways.push(w[0]); if (best === null) best = i; } });
+    }
+    if (REPLY_WORDS.test(n) && /当選|返信|返答/.test(around(units, i))) {
+      var h = deadlineHours(n), d = /(\d+月\d+日)(\([^)]*\))?まで/.exec(n);
+      if (h !== null && (hours === null || h < hours)) { hours = h; best = i; }
+      if (d && !date) { date = d[1] + 'まで'; if (best === null) best = i; }
+    }
+  });
+  var lapse = has(units, function (n, u, i) {
+    return /当選|返信|返答/.test(around(units, i)) && /(以内|期限|まで|(返信|返答|連絡|手続き?|入力|登録)(が)?(ない|なき|なかった|確認できない)).{0,40}(無効|取り消|取消|辞退|失効|権利.{0,6}(失|喪失))/.test(n);
+  });
+  var limit = hours === null ? date : (hours <= 72 ? hours + '時間' : Math.round(hours / 24) + '日') + '以内';
+  var facts = [fact('連絡方法', ways.join('・')), fact('返信期限', limit), fact('期限を過ぎたら', lapse ? '無効になる' : '')];
+  if (hours !== null && hours <= 72) return result('warn', '返信期限がとても短いです。通知をオンにして、こまめに確認できるときに応募を。', facts, best);
+  if (!ways.length && !limit) return result('none', '当選がどう届くのか、いつまでに返事が必要かが読み取れません。', facts, best);
+  var msg = ways.length ? '' : '連絡方法が読み取れません。';
+  if (ways.indexOf('DM') >= 0) msg += 'DMはリクエスト欄に入ることも。受け取れる設定か確認を。';
+  if (ways.indexOf('メール') >= 0) msg += '迷惑メールフォルダものぞいてね。';
+  msg += limit ? '期限はカレンダーにメモを。' : '返信期限は読み取れないので、気づいたらすぐ返事を。';
+  return result('normal', msg, facts, best);
+}
+
+function judgeSpoof(c) {
+  return c.hits.length ? result('normal', 'なりすましへの注意書きがあります。当選DMは公式アカウントからかを必ず確認してね。')
+    : result('none', '偽の当選連絡への注意書きは見当たりません。カード番号や手数料を求める連絡は疑って。');
+}
+
+function judgePrivacy(c) {
+  var SHARE = /(第三者|提携(会社|企業|先)|協賛(会社|企業)|パートナー(企業)?|広告主).{0,40}(提供(する|し|いたし|させて|され)|開示(する|し|いたし)|共有(する|し|いたし))/;
+  var NOSHARE = /(提供|開示|共有)(する)?(こと)?(は)?(一切)?(ありません|いたしません|致しません|しません|ございません)/;
+  var share = find(c.units, function (n) { return SHARE.test(n) && !NOSHARE.test(n); });
+  var ads = find(c.units, function (n) { return /(広告|営業|勧誘|ダイレクトメール|マーケティング|メールマガジン|メルマガ|お得な情報|(各種)?ご案内).{0,30}(利用|使用|送付|配信|お送り|お届け)/.test(n) && !NEGATE.test(n) && /個人情報|情報|メール|住所|ご案内/.test(n); });
+  var purpose = has(c.units, function (n) { return /(個人情報|お預かり|取得した情報).{0,80}目的|利用目的/.test(n); });
+  var facts = [fact('利用目的', purpose ? '記載あり' : ''),
+    fact('第三者提供', share !== null ? '渡る可能性あり' : has(c.units, function (n) { return NOSHARE.test(n); }) ? 'しないと明記' : ''),
+    fact('当選連絡以外の利用', ads !== null ? '広告・案内に使う' : '')];
+  if (share !== null) return result('warn', '個人情報が第三者や提携先に渡る可能性があります。', facts, share);
+  if (ads !== null) return result('warn', '当選連絡以外（広告・案内など）にも使われる可能性があります。', facts, ads);
+  return c.hits.length ? result('normal', '個人情報の扱いが書かれています。別ページのポリシーがあれば、そちらも見てね。', facts) : result('none', '', facts);
+}
+
+function judgeAddress(c) {
+  var units = c.units, ADDR = /住所|お届け先|発送先|送付先|配送先/;
+  var entry = find(units, function (n) {
+    return /住所/.test(n) && /応募|はがき/.test(n) && /入力|記入|明記|記載|登録|送信|必須|必要/.test(n) && !/当選(後|者|され|した)|所在地|主催/.test(n) && !NOT_NEEDED.test(n);
+  });
+  var after = find(units, function (n, u, i) {
+    return ADDR.test(n) && /当選/.test(around(units, i)) && /入力|登録|連絡|お知らせ|返信|確認|送/.test(n) && !/目的/.test(n);
+  });
+  var lost = has(units, function (n) { return /(住所|転居|長期不在|連絡先).{0,40}(無効|取り消|取消)/.test(n); });
+  var facts = [fact('住所を聞かれるタイミング', entry !== null ? '応募のとき' : after !== null ? '当選した後' : ''),
+    fact('受け取れなかったら', lost ? '無効になる' : '')];
+  if (entry !== null) return result('warn', '応募の時点で住所が必要です。外れても住所が相手に渡るので、主催者をよく確かめて。', facts, entry);
+  if (after !== null) return result('normal', '住所は当選してから伝える形です。', facts, after);
+  return result('none', '住所をいつ聞かれるのか読み取れません。応募画面でも確認してね。', facts);
+}
+
+function judgeSns(c) {
+  var cond = find(c.units, function (n) { return SNS_WORDS.test(n) && /必須|条件|応募|参加|してください|して|対象/.test(n); });
+  var keep = find(c.units, function (n) {
+    return (/(フォロー|リポスト|リツイート|投稿|いいね|友だち|友達|アカウント).{0,40}(解除|外し|外す|削除|取り消|非公開|ブロック)/.test(n) && /無効|対象外|失格|取り消|取消|できません|ないでください/.test(n) && !/当社は|当事務局は/.test(n))
+      || /(当選(の)?(発表|連絡)|発送)(時|まで).{0,30}(フォロー|維持)/.test(n);
+  });
+  var kinds = [['フォロー', /フォロー(?!アップ)/], ['リポスト', /リポスト|リツイート|\bRT\b/], ['いいね', /いいね/], ['投稿', /引用(ポスト|投稿)|ハッシュタグ|(写真|画像|動画)を投稿/], ['友だち追加', /友だち追加|友達追加/], ['チャンネル登録', /チャンネル登録/]]
+    .filter(function (k) { return cond !== null && has(c.units, function (n) { return k[1].test(n); }); }).map(function (k) { return k[0]; });
+  var facts = [fact('SNSの応募条件', kinds.join('・') || (cond !== null ? 'あり' : '')), fact('外す・消すと無効', keep !== null ? '無効になる' : '')];
+  if (keep !== null) return result('warn', 'フォローを外す・投稿を消すなどで無効になります。当選発表まではそのままに。', facts, keep);
+  if (cond !== null) return result('none', 'SNSの条件はあるけれど、外したらどうなるかは読み取れません。念のため当選発表まではそのままに。', facts, cond);
+  return result('none', 'SNSの応募条件は見当たりません。SNSを使わない懸賞なら気にしなくて大丈夫。', facts);
+}
+
+function judgeMulti(c) {
+  var units = c.units;
+  var daily = has(units, function (n) { return /(1|一)日(につき)?(お一人様)?(1|一)回|毎日.{0,6}(応募|参加)/.test(n); });
+  var any = has(units, function (n) { return /何(度|回|口)でも/.test(n) && !/アカウント.{0,15}(禁止|無効)/.test(n); });
+  var once = has(units, function (n) { return /(お一人|お1人|おひとり|1人|一人|1名)(様)?(につき)?.{0,8}(1|一)(回|口|通)|(1|一)世帯/.test(n); });
+  var sub = find(units, function (n, u) { return /(複数|サブ)(の)?アカウント/.test(n) && prohibited(u); });
+  var dup = find(units, function (n, u) { return /複数(の)?(回|口|応募)|重複/.test(n) && prohibited(u) && !daily && !any; });
+  var voided = has(units, function (n) { return /(複数|重複|不正|違反).{0,50}((すべて|全て)(の応募)?(を|が)?無効|当選(を)?(無効|取り?消))/.test(n); });
+  var facts = [fact('応募できる回数', daily ? '1日1回（毎日OK）' : any ? '何度でも' : once ? '1回だけ' : ''),
+    fact('複数アカウント', sub !== null ? '禁止' : ''), fact('違反すると', voided ? '無効・当選取消' : '')];
+  if (sub !== null || dup !== null || once) return result('warn', '応募回数やアカウントに制限があります。うっかり重複に気をつけて。', facts, sub !== null ? sub : dup);
+  return c.hits.length ? result('normal', '応募回数についての記述があります。', facts) : result('none', '', facts);
+}
+
+function judgeResale(c) {
+  var i = find(c.units, function (n, u) { return /転売|換金|譲渡|オークション|フリマ/.test(n) && !(/著作|知的財産|個人情報/.test(n) && !/賞品|景品|当選/.test(n)) && prohibited(u); });
+  var penalty = has(c.units, function (n) { return /(転売|換金|譲渡|オークション|フリマ).{0,60}(当選.{0,6}(無効|取り?消)|返還|返却|賠償)/.test(n); });
+  var facts = [fact('譲る・売る', i !== null ? '禁止' : ''), fact('違反すると', penalty ? '取消・返還などあり' : '')];
+  if (i !== null) return result('warn', '賞品や当選の権利を譲る・売る・換金することに制限があります。', facts, i);
+  return c.hits.length ? result('normal', '譲渡や換金についての記述があります。', facts) : result('none', '', facts);
+}
+
+function judgeCost(c) {
+  var buy = find(c.units, function (n) {
+    if (/(無料|不要|必要(は)?(あり|ござい)ません|かかりません)/.test(n) && !/定期/.test(n)) return false;
+    return /購入(が)?(必要|条件|必須)|お買い上げ|購入.{0,20}(応募|対象|方)|(商品|製品)を(ご)?購入|レシート|有料(会員|サービス|プラン)?.{0,12}(登録|加入|必要|限定)|(参加費|応募料|登録料|会費).{0,25}(必要|かかり|支払|負担|円)|定期(コース|便|購入)|課金/.test(n);
+  });
+  var fee = find(c.units, function (n) {
+    return !/通信(費|料)/.test(n) && /(送料|配送料|手数料|税金|関税|交通費|宿泊費|旅費|設置(工事)?費|登録費用|諸費用).{0,40}((当選者|お客様|ご本人)(様)?(の)?(ご)?(自己)?負担|自己負担|お支払)|(当選者|お客様)(様)?(の)?(ご)?負担.{0,20}(送料|手数料|税|交通費|費用)/.test(n);
+  });
+  var facts = [fact('購入・支払い', buy !== null ? '必要かも' : ''), fact('受け取り時の自己負担', fee !== null ? 'あり' : '')];
+  if (fee !== null) return result('warn', '当たった後に送料や手数料などの支払いがあります。金額と支払い先を必ず確認して。', facts, fee);
+  if (buy !== null) return result('warn', '応募に購入や支払いが必要になる可能性があります。', facts, buy);
+  return c.hits.length ? result('normal', '費用の記述があります（無料か、通信料だけかを確認してね）。', facts) : result('none', '', facts);
+}
+
+function judgeReuse(c) {
+  var use = find(c.units, function (n) { return /二次利用|(投稿|写真|画像|動画|作品|コメント|レビュー).{0,60}(広告|宣伝|販促|転載|自由に(利用|使用)|無償で(利用|使用))|著作(権|者人格権).{0,30}(譲渡|帰属|行使しない)|(利用|使用)(を)?許諾/.test(n) && !/(利用|使用|転載)(する)?(こと)?(は)?(ありません|いたしません|しません)/.test(n); });
+  var pub = find(c.units, function (n) { return /(氏名|お名前|名前|住所|都道府県|市区町村|アカウント名|ユーザー名|ニックネーム|イニシャル|顔写真).{0,30}(公開|公表|掲載|発表)/.test(n) && !NEGATE.test(n) && !/個人情報保護方針|プライバシーポリシー/.test(n); });
+  var facts = [fact('写真・投稿の広告利用', use !== null ? '許諾することになる' : ''), fact('当選者の公開', pub !== null ? '公開あり' : '')];
+  if (use !== null) return result('warn', '投稿した写真や文章が広告などに使われる可能性があります。顔・お子さん・家が写っていないか確認を。' + (pub !== null ? '当選者の情報公開もあります。' : ''), facts, use);
+  if (pub !== null) return result('warn', '当選すると名前などが公開されます。公開の範囲と、断れるかを確認して。', facts, pub);
+  return c.hits.length ? result('normal', '投稿の扱いや公開についての記述があります。', facts) : result('none', '', facts);
+}
+
+function judgeOrganizer(c) {
+  var name = COMPANY.test(c.all), addr = ADDRESS.test(c.all);
+  var facts = [fact('会社・団体名', name ? '記載あり' : ''), fact('所在地', addr ? '記載あり' : '')];
+  var best = find(c.units, function (n) { return COMPANY.test(n) || ADDRESS.test(n); });
+  if (name && addr) return result('normal', '会社名と所在地らしき記述があります。実在するかは検索でも確かめてね。', facts, best);
+  if (name || addr) return result('warn', (name ? '所在地' : '会社名（団体名）') + 'が確認できません。主催者を調べてから応募しましょう。', facts, best);
+  return result('none', c.hits.length ? '主催らしき名前はあるけれど、会社名・所在地が確認できません。公式サイトや公式アカウントか調べてね。' : 'どこの誰が主催か分かりません。', facts);
+}
+
+function judgeContact(c) {
+  if (!c.hits.length) return result('none', '', [fact('問い合わせ先', '')]);
+  var refuse = c.hits.filter(function (i) {
+    var n = c.units[i].n;
+    return /(問(い)?合(わ)?せ|質問).{0,30}(受け付け(ており)?ません|お答え(でき|いたしかね|しかね)|応じ(られ|かね))/.test(n) && !/当選|抽選|選考/.test(n);
+  });
+  var way = c.hits.some(function (i) { return c.units.slice(Math.max(0, i - 1), i + 4).some(function (u) { return CONTACT_WAY.test(u.n); }); });
+  if (refuse.length) return result('warn', '問い合わせに応じない旨が書かれています。', [fact('問い合わせ先', '応じないと明記')], refuse[0]);
+  if (!way) return result('warn', '連絡手段（メール・電話・フォームなど）が近くに見当たりません。', [fact('問い合わせ先', '手段が不明')]);
+  return result('normal', '困ったときの問い合わせ先があります。', [fact('問い合わせ先', '記載あり')]);
+}
+
+var ITEMS = [
+  { id: 'notify', name: '当選連絡、見逃したら終わり？', why: 'せっかく当たっても、気づかず期限切れはいちばん悲しいから。', w: 18, wn: 12,
+    rel: /当選(の)?(連絡|通知|発表)|当選者(様)?(に|へ|には|の方)|ご当選|返信期限|(返信|返答).{0,12}(以内|まで|期限)|(以内|まで).{0,12}(返信|返答)/, judge: judgeNotify },
+  { id: 'spoof', name: 'ニセ当選の注意、書いてある？', why: '当選をよそおったDMやメールにだまされないために。', w: 0, wn: 2,
+    rel: /なりすまし|成りすまし|偽(の)?(アカウント|サイト|DM|メール|当選)|(当社|公式|主催者|当アカウント|当事務局)(を)?(装|かた|騙)|類似(した)?アカウント|不審な(DM|メール|アカウント|リンク)/, judge: judgeSpoof },
+  { id: 'privacy', name: '個人情報、どこへ行くの？', why: '応募のあと、知らない会社から案内が来るのは避けたいから。', w: 16, wn: 9,
+    rel: /個人情報|プライバシー|第三者(に|へ)(の)?(提供|開示|共有)|第三者提供/, judge: judgePrivacy },
+  { id: 'address', name: '住所、いつ聞かれる？', why: '応募の時点で住所が必須だと、外れても情報だけが残るから。', w: 14, wn: 5,
+    rel: /住所|お届け先|発送先|送付先|配送先|発送|配送/, judge: judgeAddress },
+  { id: 'sns', name: 'フォロー外したら無効？', why: 'アカウント整理でうっかり外すと、当選が消えることも。', w: 4, wn: 0,
+    rel: SNS_WORDS, judge: judgeSns },
+  { id: 'multi', name: '何回応募できる？サブ垢はNG？', why: 'ルール違反だと、応募や当選が無効になることがあるから。', w: 3, wn: 0,
+    rel: /複数(の)?(アカウント|応募|回|口)|重複(して)?(の)?(応募|当選|登録)|(お一人|お1人|おひとり|1人|一人)(様)?(につき)?.{0,8}(1|一)(回|口|通|アカウント)|何(度|回|口)でも|サブアカウント|(1|一)世帯|毎日.{0,6}応募|(1|一)日(1|一)回/, judge: judgeMulti },
+  { id: 'resale', name: '賞品、譲ったり売ったりできる？', why: '好みに合わない賞品をどうするかで、後から困らないように。', w: 2, wn: 0,
+    rel: /転売|換金|譲渡|オークション|フリマ/, judge: judgeResale },
+  { id: 'bot', name: '自動応募・ツールはNG？', why: '応募は自分の手で。違反すると当選取消になりかねません。', w: 1, wn: 0,
+    rel: /自動(応募|化|入力|操作|投稿|プログラム|ツール)|ボット|\bbot\b|(ツール|プログラム|ソフトウェア|ソフト|スクリプト|マクロ).{0,15}(使用|利用|用い|による|を使)|機械的な|RPA/i,
+    judge: function (c) { return simple(c, function (u) { return prohibited(u) ? '自動応募やツール使用は禁止です。応募はひとつずつ手作業で。' : null; }, 'ツール等に関する記述があります。'); } },
+  { id: 'cost', name: 'お金はかかる？', why: '「無料で当たる」はずが支払いを求められるのは要注意。', w: 7, wn: 2,
+    rel: /(応募|参加)(費用|費|料)|購入|お買い上げ|レシート|会費|有料|手数料|通信(費|料)|送料|課金|登録料|定期(コース|便)|税金|関税|交通費|宿泊費|旅費|諸費用/, judge: judgeCost },
+  { id: 'reuse', name: '写真や名前、広告に使われる？', why: '思わぬところに自分の写真や名前が出ないように。', w: 10, wn: 0,
+    rel: /二次利用|著作|肖像|利用許諾|(投稿|写真|画像|動画|作品).{0,60}(利用|使用|掲載|広告)|(当選者|氏名|お名前|アカウント名|ニックネーム).{0,30}(公開|公表|掲載|発表)/, judge: judgeReuse },
+  { id: 'organizer', name: '主催者はどこの誰？', why: '正体が分からない懸賞は、情報集めや詐欺かもしれないから。', w: 5, wn: 22,
+    rel: /主催|株式会社|有限会社|合同会社|社団法人|財団法人|協同組合|運営(会社|者|元)|所在地|事務局|〒/, judge: judgeOrganizer },
+  { id: 'contact', name: '困ったとき、聞ける先はある？', why: '賞品が届かないとき、相談できる先が必要だから。', w: 8, wn: 10,
+    rel: /問(い)?合(わ)?せ|連絡先|サポート窓口|お客様(相談|窓口)/,
+    skip: function (n) { return /個人情報/.test(n) && !/窓口|問(い)?合/.test(n); }, judge: judgeContact },
+  { id: 'eligibility', name: '私は応募できる？', why: '年齢や住んでいる場所で対象外だと、当たっても無効だから。', w: 3, wn: 1,
+    rel: /\d+歳|未成年|保護者|在住|居住|日本国内|(応募|参加)(資格|対象)|対象者|関係者/,
+    judge: function (c) { return simple(c, function (u) { return /\d+歳|未成年|保護者|[都道府県市区町村](内)?(に)?(在住|在勤|在学|居住)|(会員|購入者)(の方)?(限定|のみ)/.test(u.n) ? '年齢・住まいなどの条件があります。自分が対象か確認してね。' : null; }, '応募資格の記述があります。'); } },
+  { id: 'change', name: '途中で変更・中止になる？', why: '締切や賞品が、知らないうちに変わることがあるから。', w: 4, wn: 1,
+    rel: /(規約|内容|キャンペーン|本企画|賞品|条件).{0,30}(変更|中止|中断|終了|延期|改定)|予告(なく|なし)/,
+    judge: function (c) { return simple(c, function (u) { return /予告(なく|なし)|事前.{0,8}(通知|告知)(なく|せず|することなく)|(当社|主催者)の(都合|独自の判断)/.test(u.n) ? '予告なく内容の変更・中止がありえます。' : null; }, '変更・中止についての記述があります。'); } },
+  { id: 'disclaimer', name: '何かあったら、主催者は責任を持つ？', why: '免責が広いと、困っても対応してもらえないことがあるから。', w: 6, wn: 0,
+    rel: /責任を(一切)?(負い|負わ)|責任は(一切)?(負い|負わ)|免責|一切(の)?責任|(補償|保証)(は)?(一切)?(いたしません|しません|いたしかね|しかね)/,
+    judge: function (c) { return simple(c, function (u) { return /一切|いかなる|理由(の)?(如何|いかん)を問わず|全て免責|すべて免責/.test(u.n) ? '主催者の免責範囲がかなり広い書き方です。' : null; }, '免責についての記述があります。'); } }
+];
+
+/* ほかではあまり見ない「とくに気をつけたい」条件 */
+var SPECIALS = [
+  { id: 'finance', title: 'カード番号・口座・パスワードを聞かれる', w: 35, note: 'ふつうの懸賞ではまず考えにくい要求です。詐欺の可能性があるので、入力する前に必ず立ち止まって。',
+    test: function (n) { return /(クレジットカード|カード番号|カード情報|口座番号|口座情報|暗証番号|セキュリティコード|パスワード).{0,30}(入力|登録|送|提出|お知らせ|必要)/.test(n) && !(NEGATE.test(n) || /不要/.test(n)); } },
+  { id: 'external', title: '当選後に外部サイト・LINE登録などへ誘導', w: 10, note: 'リンク先が主催者の公式かどうか確かめてね。',
+    test: function (n) { return /(当選|受け?取り).{0,50}(URL|リンク|外部サイト|指定(の)?サイト|LINE).{0,30}(登録|アクセス|入力|追加)/i.test(n); } },
+  { id: 'idcard', title: '本人確認書類の提出を求められる', w: 12, note: '提出先が信頼できるか、不要な部分を隠せるかを確認して。',
+    test: function (n) { return /本人確認書類|身分(証|を証明)|運転免許|マイナンバー|健康保険証|資格確認書|パスポート/.test(n) && !(NEGATE.test(n) || /不要/.test(n)); } },
+  { id: 'sales', title: '勧誘・来店・説明会などが条件になりうる', w: 12, note: '営業が目的の懸賞かもしれません。',
+    test: function (n) { return /(勧誘|訪問|セミナー|説明会|来場|来店).{0,30}(必須|条件|必要|させていただ|ご案内|いただきます)/.test(n) && !NEGATE.test(n); } }
+];
+
+var LABEL = { warn: '明記あり（要注意）', normal: '明記あり（通常）', none: '記載なし（グレー）' };
+var NONE_NOTE = '書かれていない＝OKとは限りません。公式ページや別の規約も確認してください。';
+var CAUTION = 'これは判断材料です。最終判断はご自身で、公式規約を必ず確認してください。';
+
+/* 解析本体。画面に依存しないので、一括投入・集計にそのまま使えます。
+   例: toCsv(texts.map(analyzeKenshou)) */
+function analyzeKenshou(text) {
+  text = String(text || '');
+  var units = splitUnits(text);
+  var all = text.normalize('NFKC');
+  var score = 0;
+
+  var items = ITEMS.map(function (it) {
+    var hits = [];
+    units.forEach(function (u, i) {
+      if (it.rel.test(u.n) && !(it.skip && it.skip(u.n))) hits.push(i);
+    });
+    var j = it.judge({ units: units, all: all, hits: hits });
+    var best = j.best === undefined ? null : j.best;
+    if (best === null && hits.length) {
+      /* 見出しより本文を根拠にする */
+      best = hits.filter(function (i) { return units[i].n.length > 14; })[0];
+      if (best === undefined) best = hits[0];
+    }
+    var points = j.status === 'warn' ? it.w : j.status === 'none' ? it.wn : 0;
+    score += points;
+    return { id: it.id, name: it.name, why: it.why, status: j.status, statusLabel: LABEL[j.status], comment: j.comment, points: points, facts: j.facts,
+      evidence: best === null ? null : excerpt(units, best, it.rel) };
+  });
+
+  var specials = [];
+  function special(sp, i) {
+    specials.push({ id: sp.id, title: sp.title, note: sp.note, points: sp.w, evidence: excerpt(units, i, null) });
+    score += sp.w;
+  }
+  SPECIALS.forEach(function (sp) {
+    var i = find(units, function (n) { return sp.test(n); });
+    if (i !== null) special(sp, i);
+  });
+  var noOversea = find(units, function (n) { return /(海外|国外).{0,15}(発送|配送|お届け).{0,15}(不可|できません|できかね|行いません|しません|いたしません|対象外)/.test(n); });
+  if (noOversea !== null && /住所.{0,20}(必須|入力|登録)/.test(all) && !/日本国内(に)?(在住|居住)/.test(all)) {
+    special({ id: 'oversea', title: '海外発送不可なのに住所の入力が必要', note: '国外在住だと、当選しても受け取れないかもしれません。', w: 5 }, noOversea);
+  }
+
+  score = Math.min(100, score);
+  var counts = { warn: 0, normal: 0, none: 0 };
+  items.forEach(function (x) { counts[x.status]++; });
+  return {
+    title: cut((text.trim().split(/\r?\n/)[0] || '').trim(), 60),
+    score: score,
+    level: score >= 60 ? '高' : score >= 30 ? '中' : '低',
+    counts: counts,
+    items: items,
+    specials: specials,
+    charCount: all.length,
+    looksShort: all.length < 200 || items.filter(function (x) { return x.evidence; }).length < 3,
+    caution: CAUTION
+  };
+}
+
+/* 1件=1行のCSV（複数件をまとめて渡せます） */
+function toCsv(results) {
+  function cell(v) {
+    var s = String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; /* 表計算ソフトで数式扱いされないように */
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  var rows = results.map(function (r, i) {
+    var row = [['番号', i + 1], ['タイトル', r.title], ['リスク点', r.score], ['段階', r.level],
+      ['要注意の数', r.counts.warn], ['記載なしの数', r.counts.none], ['文字数', r.charCount], ['文章が短い可能性', r.looksShort ? 'はい' : '']];
+    r.items.forEach(function (x) {
+      row.push([x.name, x.statusLabel]);
+      x.facts.forEach(function (f) { row.push([x.name + ' / ' + f.label, f.value]); });
+    });
+    row.push(['とくに気をつけたい条件', r.specials.map(function (s) { return s.title; }).join(' / ')]);
+    return row;
+  });
+  if (!rows.length) return '';
+  return [rows[0].map(function (c) { return cell(c[0]); }).join(',')].concat(rows.map(function (row) {
+    return row.map(function (c) { return cell(c[1]); }).join(',');
+  })).join('\r\n');
+}
+
+function cut(s, len) { return s.length > len ? s.slice(0, len) + '…' : s; }
+
+function excerpt(units, i, rel) {
+  var s = units[i].s, m = rel && s.match(rel);
+  if (s.length > 160) {
+    var from = m ? Math.max(0, m.index - 60) : 0;
+    s = (from ? '…' : '') + cut(s.slice(from), 160);
+  }
+  var prev = i > 0 ? units[i - 1].s : '';
+  return {
+    prev: prev.length > 40 ? '…' + prev.slice(-40) : prev,
+    main: s,
+    next: i + 1 < units.length ? cut(units[i + 1].s, 40) : ''
+  };
+}
+
+function reportText(r) {
+  var out = ['【懸賞規約チェッカー 結果】', r.title, 'リスク目安: ' + r.score + '/100（' + r.level + '）', '', '■とくに気をつけたいこと'];
+  if (!r.specials.length) out.push('・パターンでは見つかりませんでした');
+  r.specials.forEach(function (s) { out.push('・' + s.title, '　根拠:「' + s.evidence.main + '」'); });
+  out.push('', '■項目ごと');
+  r.items.forEach(function (x) {
+    out.push('・' + x.name + ' → ' + x.statusLabel);
+    x.facts.forEach(function (f) { out.push('　' + f.label + ': ' + f.value); });
+    if (x.comment) out.push('　' + x.comment);
+    if (x.evidence) out.push('　根拠:「' + x.evidence.main + '」');
+    if (x.status === 'none') out.push('　※書かれていない＝OKとは限りません');
+  });
+  out.push('', '※' + CAUTION + '自動判定のため、読み違いがあるかもしれません。');
+  return out.join('\n');
+}
+
+/* ---------- サンプル（架空） ---------- */
+var SAMPLE_OK = [
+  'ひだまり製茶 春の新茶プレゼントキャンペーン 応募規約',
+  '',
+  '【主催】株式会社ひだまり製茶（架空） 所在地：〒000-0000 静岡県架空市みどり町1-2-3',
+  '【応募期間】2027年3月1日～3月31日',
+  '【賞品】新茶ギフトセット 抽選で50名様',
+  '【応募資格】日本国内在住の18歳以上の方。当社および関係会社の社員は応募できません。',
+  '【応募方法】専用フォームからご応募ください。応募費用は無料です（通信料はお客様のご負担となります）。応募時に住所の入力は必要ありません。',
+  '【応募回数】お一人様1回限りです。',
+  '【禁止事項】以下の応募は無効とします。',
+  '・自動応募ツールやプログラムを使用した応募',
+  '・複数アカウントによる応募',
+  '【当選発表】当選者にはメールでご連絡します。通知から14日以内に返信フォームで発送先をご入力ください。',
+  '【ご注意】当社をかたる偽のメールにご注意ください。当社がクレジットカード番号や口座番号をお聞きすることはありません。',
+  '【賞品発送】賞品は2027年5月下旬に日本国内のご指定住所へ発送します。当選権利の譲渡・換金・転売はできません。',
+  '【個人情報】お預かりした個人情報は、抽選、当選連絡および賞品発送の目的にのみ利用します。法令に基づく場合を除き、第三者に提供することはありません。',
+  '【変更・中止】やむを得ない事情がある場合、当社ウェブサイトで事前に告知の上、キャンペーンの内容を変更または中止することがあります。',
+  '【免責】当社の故意または重大な過失による場合を除き、本キャンペーンに関して生じた損害の責任を負いません。',
+  '【お問い合わせ】ひだまり製茶キャンペーン窓口 メール：campaign@example.com'
+].join('\n');
+
+var SAMPLE_NG = [
+  '★超豪華★最新ゲーム機が当たる！プレゼント企画',
+  '',
+  '主催：ラッキードリーム事務局',
+  '応募方法：当アカウントをフォローして対象投稿をリポストし、対象商品を購入して一緒に撮影した写真を投稿してください。',
+  '応募フォームに氏名・住所・電話番号を入力して、ご応募を完了してください。',
+  '当選発表前にフォローを解除、または投稿を削除した場合は無効となります。',
+  '投稿された写真・コメントは、当事務局および提携先が広告・宣伝に無償で自由に利用できるものとし、二次利用を許諾したものとみなします。',
+  '自動応募ツールやbotによる応募、複数アカウントでの応募は禁止します。',
+  '当選者にはDMでご連絡します。24時間以内に返信がない場合、当選は無効となります。',
+  '当選後は指定サイトのURLにアクセスし、LINEの友だち追加と受取登録をしてください。',
+  '賞品の送料・手数料は当選者様のご負担となります（クレジットカード情報の入力が必要です）。',
+  '本人確認書類（運転免許証など）の画像提出をお願いする場合があります。',
+  '当選者のお名前と都道府県は当アカウントで公開します。',
+  'ご提供いただいた個人情報は、各種ご案内の配信に利用し、提携企業などの第三者に提供する場合があります。',
+  '本企画は予告なく内容を変更・中止することがあります。',
+  '本企画に関して生じたいかなる損害についても、当事務局は一切の責任を負いません。'
+].join('\n');
+
+/* ---------- 画面 ---------- */
+if (typeof document !== 'undefined') (function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var last = null;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function quote(ev) {
+    var q = el('div', 'quote');
+    if (ev.prev) q.appendChild(el('span', 'ctx', ev.prev + ' '));
+    q.appendChild(el('mark', '', ev.main));
+    if (ev.next) q.appendChild(el('span', 'ctx', ' ' + ev.next));
+    return q;
+  }
+  function gauge(r) {
+    var NS = 'http://www.w3.org/2000/svg';
+    function s(tag, attrs, text) {
+      var e = document.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+    function point(v, rad) {
+      var a = Math.PI * (1 - v / 100);
+      return [(100 + rad * Math.cos(a)).toFixed(2), (100 - rad * Math.sin(a)).toFixed(2)];
+    }
+    var svg = s('svg', { viewBox: '0 0 200 135', 'class': 'gauge', role: 'img', 'aria-label': 'リスク目安 ' + r.score + '点（100点満点） 段階 ' + r.level });
+    [[0, 30, '#2f9089'], [30, 60, '#e0a73a'], [60, 100, '#c4593d']].forEach(function (z) {
+      svg.appendChild(s('path', { d: 'M ' + point(z[0], 80).join(' ') + ' A 80 80 0 0 1 ' + point(z[1], 80).join(' '), fill: 'none', stroke: z[2], 'stroke-width': 18 }));
+    });
+    var tip = point(r.score, 66);
+    svg.appendChild(s('line', { x1: 100, y1: 100, x2: tip[0], y2: tip[1], stroke: '#3b3a34', 'stroke-width': 4, 'stroke-linecap': 'round' }));
+    svg.appendChild(s('circle', { cx: 100, cy: 100, r: 6, fill: '#3b3a34' }));
+    svg.appendChild(s('text', { x: 100, y: 128, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#3b3a34' }, r.score + ' / 100'));
+    return svg;
+  }
+
+  /* いちばん知りたい4つを最初に並べる */
+  function glance(r) {
+    var box = $('glance');
+    box.textContent = '';
+    [['notify', 0, '当選の連絡'], ['notify', 1, '返信期限'], ['address', 0, '住所を聞かれる'], ['organizer', 0, '主催の会社・団体名']].forEach(function (g) {
+      var x = r.items.filter(function (i) { return i.id === g[0]; })[0];
+      var d = el('div', 'tile');
+      d.appendChild(el('span', 'small', g[2]));
+      d.appendChild(el('b', '', x.facts[g[1]].value));
+      box.appendChild(d);
+    });
+  }
+
+  function render(r) {
+    glance(r);
+    var meter = $('meter');
+    meter.textContent = '';
+    meter.appendChild(gauge(r));
+    meter.appendChild(el('div', 'level', 'リスク目安：' + r.level));
+    meter.appendChild(el('p', 'small center', { '高': 'いったん立ち止まって、気になる所を確かめてね。', '中': '気になる所があります。下のカードを見てから決めましょう。', '低': '大きな引っかかりは少なめ。それでも公式規約は確認してね。' }[r.level]));
+    var counts = el('div', 'counts');
+    ['warn', 'normal', 'none'].forEach(function (k) {
+      counts.appendChild(el('span', 'badge ' + k, LABEL[k] + ' ' + r.counts[k] + '件'));
+    });
+    meter.appendChild(counts);
+
+    $('shortNote').hidden = !r.looksShort;
+    $('shortNote').textContent = '文章が短いか、規約らしい記述がわずかです。全文が貼れているか確認してください。';
+
+    var sp = $('specials');
+    sp.textContent = '';
+    r.specials.forEach(function (x) {
+      var d = el('div', 'special');
+      d.appendChild(el('h3', '', '⚠️ ' + x.title));
+      d.appendChild(el('p', 'small', x.note));
+      d.appendChild(quote(x.evidence));
+      sp.appendChild(d);
+    });
+    if (!r.specials.length) sp.appendChild(el('div', 'box', 'カード番号の要求などの目立つ条件は、パターンでは見つかりませんでした。ないと言い切れるわけではありません。'));
+
+    var cards = $('cards');
+    cards.textContent = '';
+    var order = { warn: 0, none: 1, normal: 2 };
+    r.items.slice().sort(function (a, b) { return order[a.status] - order[b.status]; }).forEach(function (x) {
+      var c = el('article', 'card ' + x.status);
+      var h = el('div', 'head');
+      h.appendChild(el('h3', '', x.name));
+      h.appendChild(el('span', 'badge', x.statusLabel));
+      c.appendChild(h);
+      c.appendChild(el('p', 'why', '💭 ' + x.why));
+      if (x.facts.length) {
+        var dl = el('dl', 'facts');
+        x.facts.forEach(function (f) { dl.appendChild(el('dt', '', f.label)); dl.appendChild(el('dd', '', f.value)); });
+        c.appendChild(dl);
+      }
+      if (x.comment) c.appendChild(el('p', '', x.comment));
+      if (x.status === 'none') c.appendChild(el('p', 'small', NONE_NOTE));
+      if (x.evidence) c.appendChild(quote(x.evidence));
+      cards.appendChild(c);
+    });
+
+    $('copyText').hidden = true;
+    $('copyMsg').hidden = true;
+    $('result').hidden = false;
+    $('resultTitle').focus({ preventScroll: true });
+    $('result').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function run() {
+    var t = $('text').value.trim();
+    $('textMsg').hidden = !!t;
+    if (!t) {
+      $('textMsg').textContent = '規約の文章を貼り付けてください。';
+      $('result').hidden = true;
+      $('text').focus();
+      return;
+    }
+    last = analyzeKenshou(t);
+    render(last);
+  }
+
+  function clearResult() { $('result').hidden = true; $('textMsg').hidden = true; last = null; }
+  function sample(t) { $('text').value = t; $('urlMsg').hidden = true; run(); }
+
+  function urlMsg(text, isErr) {
+    var m = $('urlMsg');
+    m.textContent = text;
+    m.className = 'msg' + (isErr ? ' err' : '');
+    m.hidden = false;
+  }
+
+  function decode(buf, contentType) {
+    var head = new TextDecoder('windows-1252').decode(buf.slice(0, 4096));
+    var m = /charset=["']?([\w\-]+)/i.exec(contentType) || /charset=["']?([\w\-]+)/i.exec(head);
+    try { return new TextDecoder(m ? m[1] : 'utf-8').decode(buf); }
+    catch (e) { return new TextDecoder('utf-8').decode(buf); }
+  }
+
+  function htmlToText(html) {
+    /* DOMParser はスクリプト実行や画像読み込みをしない */
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script,style,noscript,template,svg,iframe').forEach(function (e) { e.remove(); });
+    doc.querySelectorAll('br,p,div,li,tr,h1,h2,h3,h4,h5,h6,dt,dd,section,article,table,ul,ol').forEach(function (e) {
+      e.insertAdjacentText('beforebegin', '\n');
+      e.insertAdjacentText('afterend', '\n');
+    });
+    return (doc.body ? doc.body.textContent : '').replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function fetchUrl() {
+    var raw = $('url').value.trim(), url;
+    try { url = new URL(raw); } catch (e) { url = null; }
+    if (!url || !/^https?:$/.test(url.protocol)) { urlMsg('http:// か https:// で始まるURLを入力してください。', true); return; }
+    var btn = $('fetch'), ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 12000);
+    btn.disabled = true;
+    clearResult();
+    urlMsg('取得しています…', false);
+    var fail = 'このURLは取得できませんでした（サイト側の制限（CORS）や通信エラーなど）。お手数ですが、ページを開いて規約の文章をコピーし、上の入力欄に貼り付けてください。';
+    fetch(url.href, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctrl.signal })
+      .then(function (res) {
+        if (!res.ok) throw new Error('取得できませんでした（HTTP ' + res.status + '）。文章をコピーして貼り付けてください。');
+        var type = res.headers.get('content-type') || '';
+        if (/pdf/i.test(type)) throw new Error('PDFは直接読み込めません。PDFのテキストをコピーして貼ってください。');
+        if (type && !/text|html|xml/i.test(type)) throw new Error('文章のページではないため読み込めません。規約の文章を貼り付けてください。');
+        return res.arrayBuffer().then(function (buf) {
+          var body = decode(buf, type);
+          return /plain/i.test(type) ? body.trim() : htmlToText(body);
+        });
+      })
+      .then(function (text) {
+        if (text.length < 200) throw new Error('本文をほとんど取り出せませんでした（画面表示後に読み込むページの可能性があります）。規約の文章をコピーして貼り付けてください。');
+        $('text').value = text;
+        urlMsg('取得した本文を上の入力欄に入れて解析しました。メニューなど規約以外の文章が混ざることがあるので、内容を確認してください。', false);
+        run();
+      })
+      .catch(function (e) {
+        urlMsg(e.name === 'TypeError' || e.name === 'AbortError' ? fail : e.message, true);
+      })
+      .then(function () { clearTimeout(timer); btn.disabled = false; });
+  }
+
+  function copy() {
+    if (!last) return;
+    var area = $('copyText'), msg = $('copyMsg');
+    area.value = reportText(last);
+    area.hidden = false;
+    function done(ok) {
+      msg.textContent = ok ? 'コピーしました。' : '自動コピーできませんでした。下の文章を選択してコピーしてください。';
+      msg.hidden = false;
+    }
+    function legacy() {
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      done(ok);
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(area.value).then(function () { done(true); }, legacy);
+    else legacy();
+  }
+
+  function download(name, type, body) {
+    var a = el('a'), href = URL.createObjectURL(new Blob([body], { type: type }));
+    a.href = href;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(href); }, 10000);
+  }
+  function stamp() {
+    var d = new Date();
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()) + '-' + two(d.getHours()) + two(d.getMinutes()) + two(d.getSeconds());
+  }
+
+  $('saveJson').addEventListener('click', function () {
+    if (last) download('kenshou-' + stamp() + '.json', 'application/json', JSON.stringify(last, null, 2));
+  });
+  $('saveCsv').addEventListener('click', function () {
+    /* 先頭のBOMはExcelの文字化け対策 */
+    if (last) download('kenshou-' + stamp() + '.csv', 'text/csv;charset=utf-8', '\ufeff' + toCsv([last]));
+  });
+  $('run').addEventListener('click', run);
+  $('sampleOk').addEventListener('click', function () { sample(SAMPLE_OK); });
+  $('sampleNg').addEventListener('click', function () { sample(SAMPLE_NG); });
+  $('fetch').addEventListener('click', fetchUrl);
+  $('url').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('fetch').disabled) fetchUrl(); });
+  $('text').addEventListener('input', clearResult);
+  $('makeCopy').addEventListener('click', copy);
+})();
+</script>
+</body>
+</html>

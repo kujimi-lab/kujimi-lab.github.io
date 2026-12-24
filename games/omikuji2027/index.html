@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6efe2">
+<title>くじ美の2027年おみくじ🍀</title>
+<meta name="description" content="金運・懸賞運・AI運・健康運を占う、くじ美の2027年おみくじ。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%80%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --beige:#f6efe2; --beige2:#eadcc3; --teal:#2a9d96; --teal-d:#17706b; --teal-l:#d5efec;
+  --ink:#3d4a48; --pink:#f29c9c; --gold:#e6b325; --white:#fffdf8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{
+  font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","M PLUS Rounded 1c",system-ui,sans-serif;
+  color:var(--ink); min-height:100vh; line-height:1.7; overflow-x:hidden;
+  background:var(--beige) radial-gradient(var(--beige2) 2px,transparent 2.5px) 0 0/26px 26px;
+  -webkit-tap-highlight-color:transparent;
+}
+main{max-width:440px;margin:0 auto;padding:22px 16px calc(28px + env(safe-area-inset-bottom));text-align:center}
+h1{font-size:1.55rem;color:var(--teal-d);line-height:1.4}
+h1 small{display:block;font-size:.82rem;color:var(--ink);letter-spacing:.12em}
+.lead{font-size:.85rem;margin:6px 0 16px}
+label{display:block;font-size:.8rem;font-weight:bold;margin-bottom:4px}
+input{
+  width:100%;max-width:280px;font:inherit;font-size:1rem;text-align:center;color:var(--ink);
+  padding:9px 14px;border:2px solid var(--teal);border-radius:999px;background:var(--white);outline:none;
+}
+input:focus{box-shadow:0 0 0 4px var(--teal-l)}
+button,.btn{
+  font:inherit;font-weight:bold;cursor:pointer;border:0;border-radius:999px;text-decoration:none;
+  display:block;width:100%;max-width:320px;margin:10px auto 0;padding:13px 16px;font-size:1rem;
+  background:var(--teal);color:#fff;box-shadow:0 4px 0 var(--teal-d);
+}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--teal-d)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* おみくじ筒 */
+.stage{position:relative;height:330px;margin-top:8px}
+.tube-btn{
+  position:absolute;left:50%;bottom:8px;width:170px;height:250px;margin:0 0 0 -85px;padding:0;
+  background:none;box-shadow:none;border-radius:20px;color:var(--ink);
+}
+.tube-btn:active{transform:none;box-shadow:none}
+.tube-btn:disabled{opacity:1}
+.tube{position:absolute;left:20px;bottom:0;width:130px;height:220px;transform-origin:50% 60%;animation:idle 2.6s ease-in-out infinite}
+.body{
+  position:absolute;inset:0;border-radius:28px;border:4px solid var(--teal-d);overflow:hidden;
+  background:repeating-linear-gradient(90deg,#38b0a8 0 22px,#2a9d96 22px 44px);
+}
+.lid{position:absolute;left:-6px;top:-8px;width:142px;height:34px;border-radius:50%;background:var(--beige2);border:4px solid var(--teal-d)}
+.hole{position:absolute;left:55px;top:2px;width:20px;height:12px;border-radius:50%;background:var(--ink)}
+.label{position:absolute;left:25px;top:52px;width:72px;padding:10px 0;border-radius:36px;background:var(--white);font-weight:bold;font-size:.9rem;line-height:1.5}
+.label .face{display:block;font-size:2rem;line-height:1.2}
+.stick{
+  position:absolute;left:48px;top:2px;width:34px;height:8px;border-radius:8px 8px 0 0;overflow:hidden;
+  background:var(--white);border:3px solid var(--gold);opacity:0;
+  writing-mode:vertical-rl;font-weight:bold;font-size:1.05rem;line-height:28px;text-align:center;
+  transition:top .7s cubic-bezier(.3,1.6,.5,1),height .7s cubic-bezier(.3,1.6,.5,1);
+}
+.stick.out{opacity:1;top:-92px;height:112px}
+.lid,.hole{z-index:1}
+.stick{z-index:2}
+.shaking .tube{animation:shake .42s ease-in-out infinite}
+.sfx{position:absolute;font-weight:bold;color:var(--teal-d);opacity:0;font-size:1.15rem;pointer-events:none}
+.shaking ~ .sfx{animation:pop .7s ease-out infinite}
+.s1{left:6%;top:90px;--r:-16deg}
+.s2{right:5%;top:130px;--r:14deg;animation-delay:.23s!important}
+.s3{left:9%;top:220px;--r:10deg;animation-delay:.46s!important}
+.status{font-weight:bold;color:var(--teal-d);min-height:1.7em;margin-top:8px}
+@keyframes idle{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-6deg)}93%{transform:rotate(5deg)}96%{transform:rotate(-2deg)}}
+@keyframes shake{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-22px) rotate(-18deg)}50%{transform:translateY(6px) rotate(0)}75%{transform:translateY(-22px) rotate(18deg)}}
+@keyframes pop{0%{opacity:0;transform:scale(.5) rotate(var(--r))}40%{opacity:1}100%{opacity:0;transform:scale(1.25) translateY(-18px) rotate(var(--r))}}
+
+/* 結果カード */
+.card{
+  background:var(--white);border:4px solid var(--teal);border-radius:26px;padding:20px 16px;
+  box-shadow:0 8px 24px rgba(23,112,107,.18);animation:rise .55s cubic-bezier(.3,1.4,.5,1);
+}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.94)}}
+.who{font-size:.85rem}
+.rank{font-size:3.6rem;font-weight:900;line-height:1.25;color:var(--teal-d);letter-spacing:.08em}
+.catch{font-weight:bold;font-size:.95rem}
+.rows{margin:14px 0;padding:8px 14px;background:var(--beige);border-radius:16px}
+.row{display:flex;justify-content:space-between;align-items:center;font-weight:bold}
+.stars{color:var(--gold);letter-spacing:2px;font-size:1.25rem}
+.stars i{font-style:normal;color:#d9ccb2}
+.lucky{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.box{background:var(--teal-l);border-radius:14px;padding:8px;font-size:.92rem;font-weight:bold}
+.box span{display:block;font-size:.7rem;color:var(--teal-d)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:5px;vertical-align:-2px;border:1px solid rgba(0,0,0,.2)}
+.advice{margin-top:12px;text-align:left;border:2px dashed var(--pink);border-radius:16px;padding:10px 14px;font-size:.92rem}
+.advice b{color:#c4605f;display:block;font-size:.78rem}
+.sub{background:var(--white);color:var(--teal-d);border:2px solid var(--teal)}
+.x{background:#222;box-shadow:0 4px 0 #000}
+footer{margin-top:26px;font-size:.72rem;opacity:.8}
+footer a{color:var(--teal-d)}
+
+/* 演出 */
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;overflow:auto}
+.gold{background:radial-gradient(circle,#fffbe0 0%,#ffd84d 45%,#c99400 100%);animation:flash 1s ease-out}
+.gold::before{
+  content:"";position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;
+  background:repeating-conic-gradient(rgba(255,255,255,.35) 0 8deg,transparent 8deg 20deg);animation:spin 18s linear infinite;
+}
+.gold{overflow:hidden}
+.gold>*{position:relative}
+.gold h2{font-size:3.4rem;color:#8a5a00;text-shadow:0 0 12px #fff,0 0 30px #fff;line-height:1.3}
+.bubble{background:#fff;border-radius:22px;padding:14px 18px;max-width:320px;font-weight:bold;font-size:.95rem;margin-top:14px}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-16px;margin-left:-12px;border:12px solid transparent;border-top:16px solid #fff;border-bottom:0}
+.kujimi{font-size:5rem;line-height:1.2;margin-top:18px;animation:bounce .9s ease-in-out infinite}
+.kname{font-weight:bold;color:#6b4500}
+@keyframes flash{0%{filter:brightness(3);opacity:0}30%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bounce{50%{transform:translateY(-12px) rotate(6deg)}}
+.modal{background:rgba(30,45,43,.85);justify-content:flex-start}
+.modal img{max-width:100%;max-height:68vh;border-radius:14px;margin:auto 0 0}
+.modal p{color:#fff;font-size:.85rem;margin-top:8px}
+.modal button{flex:none}
+.modal .btn{margin-bottom:0}
+.modal #close{margin-bottom:auto}
+
+@media (prefers-reduced-motion:reduce){
+  .tube,.kujimi,.gold,.gold::before,.card{animation:none}
+  .shaking .tube{animation:shake 1s ease-in-out infinite}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1><small>🐑 ひつじ年の運だめし 🍀</small>くじ美の2027年おみくじ</h1>
+
+  <section id="draw">
+    <p class="lead">筒をタップして、2027年の運をシャカシャカ！</p>
+    <label for="name">お名前（なくてもOK）</label>
+    <input id="name" maxlength="12" autocomplete="off" placeholder="ニックネーム">
+    <div class="stage">
+      <button type="button" class="tube-btn" id="tubeBtn" aria-label="おみくじを振る">
+        <span class="tube">
+          <span class="stick" id="stick"></span>
+          <span class="body"></span>
+          <span class="lid"></span><span class="hole"></span>
+          <span class="label"><span class="face">🐑</span>おみくじ</span>
+        </span>
+      </button>
+      <span class="sfx s1" aria-hidden="true">カラカラ</span>
+      <span class="sfx s2" aria-hidden="true">シャカ！</span>
+      <span class="sfx s3" aria-hidden="true">ジャラッ</span>
+    </div>
+    <p class="status" id="status" aria-live="polite">👆 タップで振る</p>
+    <button type="button" id="drawBtn">おみくじを引く</button>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card" tabindex="-1" id="card">
+      <p class="who" id="who"></p>
+      <p class="rank" id="rank"></p>
+      <p class="catch" id="catch"></p>
+      <div class="rows" id="rows"></div>
+      <div class="lucky">
+        <div class="box"><span>ラッキーアイテム</span><div id="item"></div></div>
+        <div class="box"><span>ラッキーカラー</span><div id="color"></div></div>
+      </div>
+      <div class="advice"><b>🍀 くじ美のひとこと</b><p id="advice"></p></div>
+    </div>
+    <button type="button" id="saveBtn">📷 結果を画像で保存</button>
+    <a class="btn x" id="share" target="_blank" rel="noopener noreferrer">𝕏 で結果をシェア</a>
+    <button type="button" class="sub" id="again">もう一度引く</button>
+  </section>
+
+  <footer>
+    <p>おみくじはお楽しみ用です。当選や成果を約束するものではありません。</p>
+    <p><a href="https://note.com/kujimi_lucky" target="_blank" rel="noopener noreferrer">くじ美のnoteはこちら</a></p>
+  </footer>
+</main>
+
+<div class="overlay gold" id="gold" role="dialog" aria-modal="true" aria-label="超大吉" hidden>
+  <p class="kname">✨ 出現率およそ1% ✨</p>
+  <h2>超大吉</h2>
+  <div class="bubble">ええっ、本当に出た…！？<br>幻の超大吉だよ！<br>2027年のあなたは、運も行動力もキラキラ。気になってた応募、今日出しちゃお！</div>
+  <div class="kujimi" aria-hidden="true">🍀</div>
+  <p class="kname">くじ美</p>
+  <button type="button" id="goldClose">結果を見る</button>
+</div>
+
+<div class="overlay modal" id="modal" role="dialog" aria-modal="true" aria-label="結果画像" hidden>
+  <img id="preview" alt="おみくじ結果の画像">
+  <p>保存できないときは、画像を長押しして保存してね</p>
+  <a class="btn" id="dl" download="kujimi-omikuji2027.png">PNGをダウンロード</a>
+  <button type="button" class="sub" id="close">閉じる</button>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+"use strict";
+const SHARE_URL = "https://kujimi-lab.github.io/games/omikuji2027/";
+
+// w: 出現の重み（合計100） / s: 星の下限と上限
+const FORTUNES = [
+  {name:"超大吉", w:1, s:[5,5], color:"#b07d00", catch:"幻の運勢、降臨！", advice:[
+    "1%の奇跡を引いたあなた。2027年は「どうせ無理」を封印して、大物懸賞にも堂々と応募してみて。",
+    "今日の運はもう殿堂入り。AIに「私の2027年の野望」を相談したら、いっしょに計画を立ててくれそう。",
+    "幸運は分けるとふくらむよ。お得情報を見つけたら、大切な人にもそっと教えてあげてね。"]},
+  {name:"大吉", w:16, s:[4,5], color:"#d2555a", catch:"追い風ビュンビュン！", advice:[
+    "懸賞運が上昇中！締切が近いキャンペーンから先に応募すると、流れに乗れそう。",
+    "AIに応募コメントの下書きを頼んで、最後に自分の言葉をひとさじ。それが当たる味つけかも。",
+    "ポイント二重取りのチャンスを見逃さないで。レジ前の3秒確認がごほうびに化けるよ。",
+    "やってみたかったことは春のうちに。2027年のあなたは、始めた人が勝ち！"]},
+  {name:"吉", w:22, s:[3,5], color:"#e07b2f", catch:"いい感じ、そのまま進め！", advice:[
+    "レシート懸賞と相性ばっちり。捨てる前に対象商品をチェックしてね。",
+    "AIに冷蔵庫の中身を伝えて献立を相談。食費が浮いたら、それはもう当選と同じ！",
+    "クーポンは「期限が近い順」に並べると、うれしい使い忘れゼロの年に。",
+    "コツコツ応募が実る予感。週に1回の「懸賞タイム」を作ってみて。"]},
+  {name:"中吉", w:22, s:[2,4], color:"#2a9d96", catch:"じわじわ上がる運気", advice:[
+    "ハガキ懸賞にひとことイラストを。手間をかけた1枚が、あなたの味方になるかも。",
+    "使っていないサブスクを1つ見直すと、金運の通り道ができるよ。",
+    "AIの答えは便利だけど、締切と応募条件は公式ページで自分の目でも確認してね。",
+    "「当たったらいいな」は声に出すと楽しさ2倍。まずは小さな応募から！"]},
+  {name:"小吉", w:18, s:[2,4], color:"#5a9e4b", catch:"小さなラッキー多めの年", advice:[
+    "試供品やプチ当選と縁がありそう。小さな当たりは、ちゃんと喜ぶと次を呼ぶよ。",
+    "お買い物の前に値段を比べる一手間を。浮いた数十円、ちりつも！",
+    "AIに家計のざっくり分類を手伝ってもらうと、意外な節約ポイントが見つかるかも（個人情報は伏せてね）。",
+    "ポイントの有効期限、今日チェックしておくと未来の自分に感謝されるよ。"]},
+  {name:"末吉", w:14, s:[1,4], color:"#4f7fb5", catch:"後半に向けて開花するタイプ", advice:[
+    "あせらなくて大丈夫。2027年の後半ほど、まいた応募の種が芽を出しそう。",
+    "AIに「続けられる節約」を相談してみて。がんばりすぎないのがコツ。",
+    "応募履歴をメモする習慣が吉。傾向が見えると、懸賞はもっと楽しくなる！",
+    "「無料」の文字こそ一呼吸。あやしいDMの当選通知は開かず、公式を確認してね。"]},
+  {name:"凶", w:7, s:[1,3], color:"#7b6aa8", catch:"凶は伸びしろ！ここから上がるだけ🌱", advice:[
+    "厄は2026年分をここで精算！残りの2027年は、のびのび伸びしろ祭りだよ。",
+    "はずれた分だけ応募の腕は上がるもの。凶を引いた話は、最高のシェアネタ！",
+    "今日は「お得を探す日」より「ムダを止める日」。買わなかったお金は100%当選です。",
+    "AIに「凶を引いた私を全力で励まして」とお願いしてみて。きっと元気が出るよ。"]}
+];
+const LUCKS = ["金運","懸賞運","AI運","健康運"];
+const ITEMS = ["がま口の小銭入れ","ひつじモチーフの小物","お気に入りの切手","カラフルなペン","クローバーのしおり","お気に入りのマグカップ","折りたたみエコバッグ","ふわふわ靴下","スマホスタンド","小さなメモ帳","レシート整理ケース","はちみつレモン","マスキングテープ","白いスニーカー"];
+const COLORS = [["ミントティール","#4fc1b6"],["ひつじミルク","#f3ead8"],["ハニーゴールド","#e8b83a"],["さくらピンク","#f4a9b8"],["クローバーグリーン","#5fae5b"],["そらいろ","#86c5e8"],["ラベンダー","#b3a0dc"],["アプリコット","#f6a96c"],["ミルクティーベージュ","#c9a882"]];
+
+const $ = id => document.getElementById(id);
+const rand = n => Math.floor(Math.random() * n);
+const pick = a => a[rand(a.length)];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let result = null, busy = false;
+
+function roll() {
+  let r = Math.random() * FORTUNES.reduce((a, f) => a + f.w, 0);
+  const f = FORTUNES.find(f => (r -= f.w) < 0) || FORTUNES[2];
+  const [lo, hi] = f.s;
+  return {
+    f, name: $("name").value.trim(),
+    stars: LUCKS.map(() => lo + rand(hi - lo + 1)),
+    item: pick(ITEMS), color: pick(COLORS), advice: pick(f.advice)
+  };
+}
+
+function draw() {
+  if (busy) return;
+  busy = true;
+  result = roll();
+  $("name").blur();
+  $("drawBtn").disabled = $("tubeBtn").disabled = true;
+  $("tubeBtn").classList.add("shaking");
+  $("status").textContent = "シャカシャカ…";
+  if (navigator.vibrate) navigator.vibrate([60,80,60,80,60,80,60]);
+  setTimeout(() => {
+    $("tubeBtn").classList.remove("shaking");
+    $("stick").textContent = result.f.name;
+    $("stick").style.color = result.f.color;
+    $("stick").classList.add("out");
+    $("status").textContent = "くじ棒が出た！";
+    setTimeout(show, 1500);
+  }, 1700);
+}
+
+function show() {
+  const {f, name, stars, item, color, advice} = result;
+  $("who").textContent = (name ? name + "さん" : "あなた") + "の2027年は…";
+  $("rank").textContent = f.name;
+  $("rank").style.color = f.color;
+  $("catch").textContent = f.catch;
+  $("rows").innerHTML = LUCKS.map((l, i) =>
+    `<div class="row"><span>${l}</span><span class="stars" role="img" aria-label="星${stars[i]}つ">${"★".repeat(stars[i])}<i>${"★".repeat(5 - stars[i])}</i></span></div>`).join("");
+  $("item").textContent = item;
+  $("color").innerHTML = `<i class="dot" style="background:${color[1]}"></i>${color[0]}`;
+  $("advice").textContent = advice;
+
+  const lead = f.name === "凶" ? "凶を引きました…でも凶は伸びしろ🌱" :
+    f.name === "超大吉" ? "✨出現率1%の幻「超大吉」が出た！✨" : `結果は【${f.name}】🍀`;
+  const text = `くじ美の2027年おみくじ\n${lead}\n${LUCKS.map((l, i) => l + "★" + stars[i]).join(" / ")}\nラッキーアイテム：${item}\n#くじ美の2027年おみくじ`;
+  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(SHARE_URL);
+
+  $("draw").hidden = true;
+  $("result").hidden = false;
+  scrollTo(0, 0);
+  if (f.name === "超大吉") {
+    $("gold").hidden = false;
+    $("goldClose").focus();
+    confetti(420, ["#fff","#ffe27a","#e6b325","#fff6c9"]);
+  } else {
+    $("card").focus({preventScroll:true});
+    if (f.name === "大吉") confetti(180, ["#2a9d96","#f29c9c","#e6b325","#86c5e8","#5fae5b"]);
+  }
+}
+
+function reset() {
+  busy = false;
+  stopConfetti();
+  $("result").hidden = true;
+  $("draw").hidden = false;
+  $("stick").classList.remove("out");
+  $("drawBtn").disabled = $("tubeBtn").disabled = false;
+  $("status").textContent = "👆 タップで振る";
+  scrollTo(0, 0);
+}
+
+/* 紙吹雪 */
+const cv = $("confetti"), cx = cv.getContext("2d");
+let raf = 0;
+function stopConfetti() {
+  cancelAnimationFrame(raf);
+  cx.clearRect(0, 0, cv.width, cv.height);
+}
+function confetti(n, colors) {
+  stopConfetti();
+  if (reduced) return;
+  const W = cv.width = innerWidth, H = cv.height = innerHeight;
+  const ps = Array.from({length:n}, () => ({
+    x: Math.random() * W, y: -20 - Math.random() * H, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3,
+    a: Math.random() * 6, va: Math.random() * .3 - .15, s: 6 + Math.random() * 7, c: pick(colors)
+  }));
+  (function step() {
+    cx.clearRect(0, 0, W, H);
+    let alive = false;
+    for (const p of ps) {
+      p.x += p.vx + Math.sin(p.a); p.y += p.vy; p.a += p.va;
+      if (p.y > H + 20) continue;
+      alive = true;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a);
+      cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      cx.restore();
+    }
+    if (alive) raf = requestAnimationFrame(step);
+  })();
+}
+
+/* 画像保存 */
+function makeImage() {
+  const {f, name, stars, item, color, advice} = result;
+  const W = 1080, H = 1440, c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  const font = (px, b = true) => g.font = `${b ? "bold " : ""}${px}px "Hiragino Maru Gothic ProN","BIZ UDPGothic",sans-serif`;
+  const box = (x, y, w, h, r, fill) => {
+    g.beginPath(); g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+    g.fillStyle = fill; g.fill();
+  };
+  const text = (t, x, y, px, col = "#3d4a48", max) => { font(px); g.fillStyle = col; g.fillText(t, x, y, max); };
+  const wrap = (t, max) => {
+    const lines = [""];
+    for (const ch of t) {
+      const cur = lines[lines.length - 1];
+      if (g.measureText(cur + ch).width > max && !"、。！？）」…".includes(ch)) lines.push(ch);
+      else lines[lines.length - 1] = cur + ch;
+    }
+    return lines;
+  };
+
+  const gold = f.name === "超大吉";
+  g.fillStyle = gold ? "#f2c84b" : "#f6efe2"; g.fillRect(0, 0, W, H);
+  box(40, 40, 1000, 1360, 60, gold ? "#b07d00" : "#2a9d96");
+  box(52, 52, 976, 1336, 50, "#fffdf8");
+
+  g.textAlign = "center"; g.textBaseline = "middle";
+  text("🍀 くじ美の2027年おみくじ 🐑", 540, 130, 46, "#17706b");
+  text((name ? name + "さん" : "あなた") + "の2027年は…", 540, 215, 38, undefined, 900);
+  text(f.name, 540, 345, 170, f.color);
+  text(f.catch, 540, 465, 42, undefined, 900);
+
+  box(110, 525, 860, 340, 36, "#f6efe2");
+  LUCKS.forEach((l, i) => {
+    const y = 578 + i * 78;
+    g.textAlign = "left"; text(l, 170, y, 44);
+    for (let k = 0; k < 5; k++) text("★", 550 + k * 70, y, 56, k < stars[i] ? "#e6b325" : "#d9ccb2");
+  });
+
+  g.textAlign = "center";
+  box(110, 895, 420, 150, 30, "#d5efec"); box(550, 895, 420, 150, 30, "#d5efec");
+  text("ラッキーアイテム", 320, 938, 28, "#17706b");
+  text(item, 320, 998, 38, undefined, 380);
+  text("ラッキーカラー", 760, 938, 28, "#17706b");
+  g.beginPath(); g.arc(605, 998, 20, 0, Math.PI * 2); g.fillStyle = color[1]; g.fill();
+  g.strokeStyle = "rgba(0,0,0,.2)"; g.lineWidth = 2; g.stroke();
+  text(color[0], 785, 998, 36, undefined, 310);
+
+  text("くじ美のひとこと", 540, 1100, 32, "#c4605f");
+  g.textAlign = "left"; font(36, false);
+  wrap(advice, 830).forEach((line, i) => { g.fillStyle = "#3d4a48"; g.fillText(line, 125, 1162 + i * 54); });
+  g.textAlign = "center";
+  text(SHARE_URL.replace("https://", ""), 540, 1345, 28, "#17706b");
+  return c;
+}
+
+let blobUrl = "";
+function save() {
+  makeImage().toBlob(blob => {
+    if (!blob) return;
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = URL.createObjectURL(blob);
+    // 長押し保存用に data URL も使う（アプリ内ブラウザ対策）
+    const reader = new FileReader();
+    reader.onload = () => {
+      $("preview").src = reader.result;
+      $("modal").hidden = false;
+      $("dl").href = blobUrl;
+      $("dl").click();
+    };
+    reader.readAsDataURL(blob);
+  }, "image/png");
+}
+
+$("tubeBtn").addEventListener("click", draw);
+$("drawBtn").addEventListener("click", draw);
+$("name").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) draw(); });
+$("again").addEventListener("click", reset);
+$("saveBtn").addEventListener("click", save);
+$("goldClose").addEventListener("click", () => { $("gold").hidden = true; $("card").focus({preventScroll:true}); });
+$("close").addEventListener("click", () => { $("modal").hidden = true; $("saveBtn").focus(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>年末のAI大掃除チェック｜15分で見直す無料チェック表</title>
+<meta name="description" content="AIに入れた・つないだ・覚えさせた・動かし続けているものを、15分で見直す無料チェック表。入力内容は送信されません。">
+<style>
+:root{
+  --bg:#f7efe1; --card:#fffaf0; --ink:#3d362c; --sub:#6f6557; --line:#e6d8bf;
+  --teal:#1f7a75; --teal-dark:#155955; --teal-soft:#dff0ec; --accent:#d9844a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink); line-height:1.7;
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  background-image:radial-gradient(#eadcc2 1.2px,transparent 1.2px); background-size:22px 22px;
+}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 48px}
+header{text-align:center;padding:32px 0 16px}
+.badge{display:inline-block;background:var(--teal);color:#fff;border-radius:999px;padding:3px 16px;font-size:.8rem;font-weight:700;letter-spacing:.08em}
+h1{font-size:clamp(1.55rem,6.5vw,2.1rem);margin:12px 0 8px;color:var(--teal-dark);line-height:1.4}
+h1 span{display:inline-block}
+.lead{margin:0;color:var(--sub);font-size:.95rem}
+.note{margin:12px auto 0;font-size:.8rem;color:var(--sub);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px 12px}
+
+.progress{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.progress-box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 4px 12px rgba(90,70,40,.08)}
+.progress-label{display:flex;justify-content:space-between;font-weight:700;font-size:.9rem}
+.bar{height:14px;background:#efe4cd;border-radius:999px;overflow:hidden;margin-top:6px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#3aa79c);border-radius:999px;transition:width .3s}
+
+section{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 14px 8px;margin-top:18px}
+.cat-head{display:flex;align-items:center;gap:10px}
+.cat-num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700}
+h2{margin:0;font-size:1.15rem;flex:1;color:var(--teal-dark)}
+.count{font-size:.85rem;font-weight:700;color:var(--sub);background:#f1e7d3;border-radius:999px;padding:2px 12px}
+section.done .count{background:var(--teal);color:#fff}
+.cat-desc{margin:6px 0 10px;font-size:.85rem;color:var(--sub)}
+ul{list-style:none;margin:0;padding:0}
+li{margin-bottom:10px}
+label{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;background:#fffdf7;transition:background .2s,border-color .2s}
+label:has(input:checked){background:var(--teal-soft);border-color:var(--teal)}
+input[type=checkbox]{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--teal);cursor:pointer}
+.title{display:block;font-weight:700;font-size:.95rem;line-height:1.55}
+.ex{display:block;font-size:.8rem;color:var(--sub);margin-top:3px}
+
+.complete{margin-top:22px;text-align:center;background:var(--teal);color:#fff;border-radius:20px;padding:24px 16px;animation:pop .45s ease}
+.complete h2{color:#fff;font-size:1.35rem}
+.complete p{margin:8px 0 0;font-size:.92rem}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+button{font:inherit;font-weight:700;border-radius:999px;padding:12px 24px;cursor:pointer;border:2px solid var(--teal)}
+.primary{background:var(--teal);color:#fff}
+.primary:hover{background:var(--teal-dark)}
+.ghost{background:var(--card);color:var(--teal-dark)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#preview{display:none;text-align:center;margin-top:18px}
+#preview img{max-width:100%;border-radius:12px;border:2px solid var(--line)}
+#preview p{font-size:.82rem;color:var(--sub)}
+[hidden]{display:none!important}
+footer{text-align:center;font-size:.78rem;color:var(--sub);margin-top:32px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">無料・約15分</span>
+    <h1><span>年末の</span><span>AI大掃除チェック</span></h1>
+    <p class="lead">AIに入れた・つないだ・覚えさせた・動かし続けているもの。<br>年が明ける前に、まとめて見直しましょう。</p>
+    <p class="note">🔒 チェックはこのブラウザ内だけで処理・保存され、どこにも送信されません。<br>見直して問題なければチェック。使っていない項目も、確認できたらチェックでOKです。</p>
+  </header>
+
+  <div class="progress">
+    <div class="progress-box">
+      <div class="progress-label"><span>大掃除の進みぐあい</span><span id="total" aria-live="polite">0 / 20</span></div>
+      <div class="bar" id="bar" role="progressbar" aria-label="進捗" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><div class="fill" id="fill"></div></div>
+    </div>
+  </div>
+
+  <noscript><p class="note">このチェック表を使うには JavaScript を有効にしてください。</p></noscript>
+  <main id="list"></main>
+
+  <div class="complete" id="complete" role="status" hidden>
+    <h2>🎉 大掃除完了！おつかれさまでした</h2>
+    <p>20項目すべて見直せました。身軽になったAIと一緒に、よいお年をお迎えください。</p>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="primary" id="save">📷 結果を画像で保存</button>
+    <button type="button" class="ghost" id="reset">最初からやり直す</button>
+  </div>
+  <div id="preview">
+    <img id="previewImg" alt="大掃除チェックの結果画像">
+    <p>保存が始まらないときは、画像を長押し（PCは右クリック）して保存してください。</p>
+  </div>
+
+  <footer>登録不要・外部通信なし。設定画面の名前や場所は、各サービスの最新の案内をご確認ください。</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var CATEGORIES = [
+  { name:"入れたもの", desc:"アプリ、拡張機能、ツールなど、端末やブラウザに追加したもの。", items:[
+    ["apps","使っていないAIアプリを削除した","例：お試しで入れたチャットアプリ、画像生成アプリ、議事録アプリ"],
+    ["ext","ブラウザ拡張機能の権限を確認した","例：「すべてのサイトのデータを読み取る」権限を持つ要約・翻訳の拡張"],
+    ["plugins","プラグインや外部ツールを棚卸しした","例：MCPサーバー、エディタのAI拡張、出どころがはっきりしないスキルやプロンプト集"],
+    ["billing","有料プランとサブスクを見直した","例：重複して契約しているAIサービス、解約し忘れた無料トライアル"],
+    ["update","使い続けるものを最新版にした","例：AIアプリ、CLIツール、拡張機能の自動更新がオンか確認"]
+  ]},
+  { name:"つないだもの", desc:"AIから他のサービスやデータに届くようにしたもの。", items:[
+    ["linked","連携アプリの一覧を開き、不要な連携を解除した","例：Google・Microsoft・Slack・GitHubなどの「接続済みアプリ」画面"],
+    ["apikey","使っていないAPIキーを無効化した","例：実験用に発行したまま、用途を思い出せないキー"],
+    ["keyleak","APIキーが人目に触れる場所にないか確認した","例：公開リポジトリ、共有メモ、チャット履歴、スクリーンショット。漏れた疑いがあれば再発行"],
+    ["scope","連携の権限を必要な分だけに絞った","例：メールは閲覧のみ、ドライブは全体ではなく特定のフォルダだけ"],
+    ["limit","利用料の上限と請求額を確認した","例：APIの月間上限、残高の自動チャージ設定、通知メール"]
+  ]},
+  { name:"覚えさせたもの", desc:"AIが記憶している情報、渡したファイル、書いた指示。", items:[
+    ["memory","メモリ（記憶）の内容を読み返した","例：古い勤務先や住所、終わった案件、まちがって覚えられた好み"],
+    ["custom","カスタム指示を今の自分に合わせた","例：「初心者向けに説明して」などの、もう合わない指示"],
+    ["files","アップロードした資料を整理した","例：プロジェクトやナレッジに置いた契約書、顧客リスト、身分証の写真"],
+    ["share","共有リンクと公開設定を確認した","例：人に送った会話の共有リンク、公開状態の自作ボット"],
+    ["training","学習利用と履歴保存の設定を確認した","例：「会話をモデル改善に使う」のオン／オフ、不要な過去の会話の削除"]
+  ]},
+  { name:"動かし続けているもの", desc:"自分が見ていない間も、勝手に動いているもの。", items:[
+    ["cron","定期タスクを一覧で確認し、不要なものを止めた","例：毎朝のニュース要約、週次レポート、予約したAIタスク"],
+    ["auto","自動化フローを見直した","例：Zapier・Make・n8n、GASのトリガー、GitHub Actionsの定期実行"],
+    ["server","置きっぱなしのサーバーやボットを止めた","例：試作したチャットボット、クラウドの仮想マシン、常時起動のローカルAI"],
+    ["agent","エージェントの自動承認の範囲を確認した","例：確認なしで実行できるコマンド、送信・削除・購入の許可"],
+    ["notify","失敗や使いすぎに気づける状態にした","例：エラー通知の宛先、実行ログの確認、止め方のメモ"]
+  ]}
+];
+var TOTAL = 20, KEY = "ai-osoji-checks-v1";
+var checked = {};
+
+/* localStorage が使えない環境でも動くようにする */
+try { checked = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
+function store(){ try { localStorage.setItem(KEY, JSON.stringify(checked)); } catch(e) {} }
+
+function el(tag, cls, text){
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+var list = document.getElementById("list");
+var sections = CATEGORIES.map(function(cat, i){
+  var sec = el("section");
+  var head = el("div","cat-head");
+  var count = el("span","count");
+  head.append(el("span","cat-num",i+1), el("h2",null,cat.name), count);
+  var ul = el("ul");
+  cat.items.forEach(function(item){
+    var li = el("li"), label = el("label"), box = el("input"), body = el("span");
+    box.type = "checkbox";
+    box.checked = checked[item[0]] === true;
+    box.addEventListener("change", function(){
+      checked[item[0]] = box.checked;
+      store();
+      document.getElementById("preview").style.display = "none";
+      update();
+    });
+    body.append(el("span","title",item[1]), el("span","ex",item[2]));
+    label.append(box, body);
+    li.append(label);
+    ul.append(li);
+  });
+  sec.append(head, el("p","cat-desc",cat.desc), ul);
+  list.append(sec);
+  return { el:sec, count:count };
+});
+
+function doneIn(cat){ return cat.items.filter(function(it){ return checked[it[0]] === true; }).length; }
+function doneAll(){ return CATEGORIES.reduce(function(s,c){ return s + doneIn(c); }, 0); }
+
+function update(){
+  CATEGORIES.forEach(function(cat,i){
+    var n = doneIn(cat);
+    sections[i].count.textContent = n + " / " + cat.items.length;
+    sections[i].el.classList.toggle("done", n === cat.items.length);
+  });
+  var t = doneAll();
+  document.getElementById("total").textContent = t + " / " + TOTAL;
+  document.getElementById("fill").style.width = (t / TOTAL * 100) + "%";
+  document.getElementById("bar").setAttribute("aria-valuenow", t);
+  document.getElementById("complete").hidden = t !== TOTAL;
+}
+
+document.getElementById("reset").addEventListener("click", function(){
+  if (!confirm("すべてのチェックを外しますか？")) return;
+  checked = {};
+  store();
+  list.querySelectorAll("input").forEach(function(b){ b.checked = false; });
+  document.getElementById("preview").style.display = "none";
+  update();
+  window.scrollTo(0,0);
+});
+
+/* ---------- 結果画像 ---------- */
+var FONT = '"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif';
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function fillRound(ctx,x,y,w,h,r,color){ roundRect(ctx,x,y,w,h,r); ctx.fillStyle=color; ctx.fill(); }
+function text(ctx,str,x,y,size,color,align,weight){
+  ctx.font = (weight||700) + " " + size + "px " + FONT;
+  ctx.fillStyle = color;
+  ctx.textAlign = align || "left";
+  ctx.fillText(str,x,y);
+}
+
+function drawResult(){
+  var W = 1080, t = doneAll();
+  var rest = [];
+  CATEGORIES.forEach(function(c){
+    c.items.forEach(function(it){ if (checked[it[0]] !== true) rest.push(it[1]); });
+  });
+  var H = 900 + (rest.length ? 90 + rest.length * 48 : 150);
+  var cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  var ctx = cv.getContext("2d");
+
+  ctx.fillStyle = "#f7efe1"; ctx.fillRect(0,0,W,H);
+  fillRound(ctx,40,40,W-80,H-80,40,"#fffaf0");
+
+  var d = new Date();
+  text(ctx,"年末のAI大掃除チェック",W/2,140,60,"#155955","center");
+  text(ctx,d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日の結果",W/2,195,30,"#6f6557","center",400);
+
+  text(ctx,t+" / "+TOTAL,W/2,340,120,"#1f7a75","center");
+  fillRound(ctx,140,385,800,34,17,"#efe4cd");
+  if (t) fillRound(ctx,140,385,Math.max(34,800*t/TOTAL),34,17,"#1f7a75");
+
+  CATEGORIES.forEach(function(c,i){
+    var y = 470 + i*100, n = doneIn(c), full = n === c.items.length;
+    fillRound(ctx,100,y,880,82,22, full ? "#dff0ec" : "#f5ecda");
+    text(ctx,c.name,140,y+54,36,"#3d362c");
+    for (var k=0;k<5;k++){
+      ctx.beginPath(); ctx.arc(620+k*52,y+41,16,0,Math.PI*2);
+      ctx.fillStyle = k < n ? "#1f7a75" : "#ddceb0"; ctx.fill();
+    }
+    text(ctx,n+"/5",945,y+53,32,"#155955","right");
+  });
+
+  if (rest.length){
+    text(ctx,"のこりの宿題",100,925,36,"#d9844a");
+    rest.forEach(function(s,i){
+      text(ctx,"□ "+s,110,985+i*48,28,"#3d362c","left",400);
+    });
+  } else {
+    fillRound(ctx,100,890,880,130,28,"#1f7a75");
+    text(ctx,"大掃除完了！よいお年を 🎉",W/2,970,46,"#ffffff","center");
+  }
+  return cv;
+}
+
+document.getElementById("save").addEventListener("click", function(){
+  var url = drawResult().toDataURL("image/png");
+  document.getElementById("previewImg").src = url;
+  document.getElementById("preview").style.display = "block";
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "ai-osoji-result.png";
+  document.body.append(a);
+  a.click();
+  a.remove();
+});
+
+update();
+})();
+</script>
+</body>
+</html>
